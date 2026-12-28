@@ -27,6 +27,24 @@
   },
   "clientScopes": [
     {
+      "name": "basic",
+      "description": "OpenID Connect scope for add all basic claims to the token",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "false", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "name": "web-origins",
       "description": "OpenID Connect scope for add all allowed web origins to the access token",
       "protocol": "openid-connect",
@@ -216,7 +234,7 @@
         "http://localhost:5173",
         "http://127.0.0.1:5173"
       ],
-      "defaultClientScopes": ["web-origins", "profile", "roles", "email"],
+      "defaultClientScopes": ["web-origins", "basic", "profile", "roles", "email"],
       "optionalClientScopes": ["offline_access"],
       "protocolMappers": [
         {
@@ -244,7 +262,7 @@
       },
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
-      "defaultClientScopes": ["profile", "email", "roles", "payments.read"]
+      "defaultClientScopes": ["basic", "profile", "email", "roles", "payments.read"]
     },
     {
       "clientId": "msoa-supplier",
@@ -258,7 +276,7 @@
       },
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
-      "defaultClientScopes": ["profile", "email", "roles", "products.read", "products.write"]
+      "defaultClientScopes": ["basic", "profile", "email", "roles", "products.read", "products.write"]
     },
     {
       "clientId": "msoa-wms",
@@ -270,7 +288,7 @@
       "directAccessGrantsEnabled": false,
       "clientAuthenticatorType": "client-secret",
       "secret": "change-me-wms-secret",
-      "defaultClientScopes": ["roles", "inventory.read", "inventory.write"]
+      "defaultClientScopes": ["basic", "roles", "inventory.read", "inventory.write"]
     }
   ],
   "users": [
