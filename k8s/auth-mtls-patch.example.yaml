@@ -1,0 +1,30 @@
+# Optional Spring Boot mTLS overlay for Lab 9 (once secret 'auth-mtls' exists)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: msoa-lab
+spec:
+  template:
+    spec:
+      containers:
+        - name: auth
+          env:
+            - name: SERVER_SSL_ENABLED
+              value: "true"
+            - name: SERVER_SSL_CLIENT_AUTH
+              value: "need"
+            - name: SERVER_SSL_CERTIFICATE
+              value: "/etc/mtls/tls.crt"
+            - name: SERVER_SSL_CERTIFICATE_PRIVATE_KEY
+              value: "/etc/mtls/tls.key"
+            - name: SERVER_SSL_TRUST_CERTIFICATE
+              value: "/etc/mtls/ca.crt"
+          volumeMounts:
+            - name: mtls
+              mountPath: /etc/mtls
+              readOnly: true
+      volumes:
+        - name: mtls
+          secret:
+            secretName: auth-mtls

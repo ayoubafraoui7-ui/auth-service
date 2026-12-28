@@ -1,0 +1,92 @@
+services:
+  auth:
+    build: .
+    image: auth-service:v1.0.0
+    environment:
+      SERVER_PORT: "${SERVER_PORT:-8081}"
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-local}"
+      JWT_SECRET: "${JWT_SECRET:-dev-secret-change-me-0123456789abcdef}"
+      JWT_ISSUER: "${JWT_ISSUER:-msoa-auth}"
+      JWT_AUDIENCE: "${JWT_AUDIENCE:-msoa-shop}"
+      JWT_EXPIRATION_MINUTES: "${JWT_EXPIRATION_MINUTES:-15}"
+      SQLITE_PATH: /data/auth.db
+      DB_URL: "${DB_URL:-jdbc:postgresql://postgres-auth:5432/auth_db}"
+      DB_USER: "${DB_USER:-auth_lab}"
+      DB_PASSWORD: "${DB_PASSWORD:-local-auth-test}"
+      AUTH_KAFKA_ENABLED: "${AUTH_KAFKA_ENABLED:-false}"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: "${SPRING_KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}"
+      KEYCLOAK_ISSUER_URI: "${KEYCLOAK_ISSUER_URI:-http://keycloak:8080/realms/msoa-shop}"
+      KEYCLOAK_JWK_SET_URI: "${KEYCLOAK_JWK_SET_URI:-http://keycloak:8080/realms/msoa-shop/protocol/openid-connect/certs}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8081}:8081"
+    volumes:
+      - auth-data:/data
+    networks: [msoa]
+
+  # Lab 8: Dedicated PostgreSQL database for Auth (run with: docker compose --profile lab up -d)
+  postgres-auth:
+    profiles: ["lab", "keycloak"]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: "${DB_USER:-auth_lab}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-local-auth-test}"
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-auth_lab} -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [msoa]
+
+  # Lab 9: Dedicated PostgreSQL database for Keycloak
+  postgres-keycloak:
+    profiles: ["keycloak"]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${KEYCLOAK_DB_NAME:-keycloak_db}"
+      POSTGRES_USER: "${KEYCLOAK_DB_USER:-keycloak_lab}"
+      POSTGRES_PASSWORD: "${KEYCLOAK_DB_PASSWORD:-local-keycloak-test}"
+    volumes:
+      - postgres-keycloak-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KEYCLOAK_DB_USER:-keycloak_lab} -d ${KEYCLOAK_DB_NAME:-keycloak_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [msoa]
+
+  # Lab 9: Keycloak OAuth 2.0 / OIDC Identity Provider (auto-imports msoa-shop realm)
+  keycloak:
+    profiles: ["keycloak"]
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: "jdbc:postgresql://postgres-keycloak:5432/${KEYCLOAK_DB_NAME:-keycloak_db}"
+      KC_DB_USERNAME: "${KEYCLOAK_DB_USER:-keycloak_lab}"
+      KC_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:-local-keycloak-test}"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN:-admin}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-local-admin-test}"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8090}:8080"
+    volumes:
+      - ./keycloak/realm-msoa-shop.json:/opt/keycloak/data/import/realm-msoa-shop.json:ro
+    depends_on:
+      postgres-keycloak:
+        condition: service_healthy
+    networks: [msoa]
+
+volumes:
+  auth-data:
+  postgres-auth-data:
+  postgres-keycloak-data:
+
+networks:
+  msoa:
+    external: true
+    name: msoa-lab_default

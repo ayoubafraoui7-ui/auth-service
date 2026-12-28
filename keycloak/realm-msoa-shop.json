@@ -1,0 +1,163 @@
+{
+  "realm": "msoa-shop",
+  "enabled": true,
+  "displayName": "MSOA E-Commerce Shop",
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "CUSTOMER", "description": "Standard e-commerce customer" },
+      { "name": "ADMIN", "description": "Platform administrator" },
+      { "name": "ACCOUNTANT", "description": "External accountant (payments.read)" },
+      { "name": "SUPPLIER", "description": "Product supplier (products.read/write)" },
+      { "name": "WMS", "description": "Warehouse management system (inventory.read/write)" }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-msoa-shop",
+    "composite": true,
+    "composites": {
+      "realm": ["CUSTOMER"]
+    }
+  },
+  "clientScopes": [
+    {
+      "name": "payments.read",
+      "description": "Read authorized payment transactions",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    },
+    {
+      "name": "inventory.read",
+      "description": "Read inventory stock levels",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    },
+    {
+      "name": "inventory.write",
+      "description": "Modify allocated inventory stock",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    },
+    {
+      "name": "products.read",
+      "description": "Read catalog products",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    },
+    {
+      "name": "products.write",
+      "description": "Create or edit own catalog products",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "msoa-frontend",
+      "name": "MSOA React Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
+      "defaultClientScopes": ["web-origins", "profile", "roles", "email"],
+      "optionalClientScopes": ["offline_access"],
+      "protocolMappers": [
+        {
+          "name": "msoa-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "msoa-shop",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "msoa-accountant",
+      "name": "External Accountant (Lab 9)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "defaultClientScopes": ["profile", "email", "roles", "payments.read"]
+    },
+    {
+      "clientId": "msoa-supplier",
+      "name": "Product Supplier (Lab 9)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "defaultClientScopes": ["profile", "email", "roles", "products.read", "products.write"]
+    },
+    {
+      "clientId": "msoa-wms",
+      "name": "Warehouse Management System (Lab 9)",
+      "enabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "change-me-wms-secret",
+      "defaultClientScopes": ["roles", "inventory.read", "inventory.write"]
+    }
+  ],
+  "users": [
+    {
+      "id": "user-1",
+      "username": "demo@msoa.shop",
+      "email": "demo@msoa.shop",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Customer",
+      "credentials": [
+        { "type": "password", "value": "demo123", "temporary": false }
+      ],
+      "realmRoles": ["CUSTOMER"]
+    },
+    {
+      "username": "admin@msoa.shop",
+      "email": "admin@msoa.shop",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "MSOA",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "admin123", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

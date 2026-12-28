@@ -32,3 +32,10 @@ build/
 ### VS Code ###
 .vscode/
 *.db
+
+# Local secrets (never commit)
+.env
+k8s/secret.yaml
+k8s/certs/
+*.key
+*.p12

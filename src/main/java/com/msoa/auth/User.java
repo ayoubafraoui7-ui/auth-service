@@ -29,11 +29,19 @@ public class User {
     protected User() {}
 
     public User(String name, String email, String passwordHash) {
-        this.id = UUID.randomUUID().toString();
+        this(UUID.randomUUID().toString(), name, email, passwordHash);
+    }
+
+    public User(String id, String name, String email, String passwordHash) {
+        this(id, name, email, passwordHash, "CUSTOMER");
+    }
+
+    public User(String id, String name, String email, String passwordHash, String role) {
+        this.id = id;
         this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
-        this.role = "CUSTOMER";
+        this.role = role;
         this.createdAt = Instant.now().toString();
     }
 
@@ -42,4 +50,5 @@ public class User {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getRole() { return role; }
+    public String getCreatedAt() { return createdAt; }
 }
